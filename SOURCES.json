@@ -1,0 +1,16 @@
+{
+  "dataset": "NOAA ETOPO 2022 Ice Surface, 60 arc-second",
+  "url": "https://oceanwatch.pifsc.noaa.gov/erddap/griddap/ETOPO_2022_v1_60s.csv?z[0:60:10799][0:60:21599]",
+  "information": "https://www.ncei.noaa.gov/products/etopo-global-relief-model",
+  "metadata": "https://oceanwatch.pifsc.noaa.gov/erddap/info/ETOPO_2022_v1_60s/index.html",
+  "doi": "10.25921/fd45-gt74",
+  "accessed": "2026-11-25",
+  "units": "meters",
+  "rows": 180,
+  "cols": 360,
+  "minimum": -9236,
+  "maximum": 5989,
+  "sha256": "c1a000f42295117ec3acd0bc1e3cf70f65f273e6d66873c8829a3d97d4328d6d",
+  "processing": "Every 60th sample from the 60 arc-second grid; 1 degree spacing. Rounded to integer meters; browser uses bilinear interpolation and wraps longitude. Poles use a single nearest-latitude value. Negative heights render at sea level. Sampling misses narrow peaks and islands.",
+  "license": "NOAA ERDDAP metadata permits free use and redistribution. Cite NOAA NCEI; data provided without warranty."
+}

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Earth · 고도로 그린 지구</title><link rel="stylesheet" href="earth.css"></head>
+<body><header><span class="eyebrow">COMPUTER GRAPHICS / WEBGL</span><h1>고도로 그린 지구<span>EARTH IN RELIEF</span></h1><p>위도와 경도, 고도와 빛으로 표현한 지구의 표면</p></header>
+<main><section class="scene"><canvas id="gl-canvas" aria-label="고도 지형을 표현한 3D 지구"></canvas><div class="badge">실제 고도 데이터 <span>NOAA · ETOPO 2022</span></div><div class="hint">드래그하여 관찰 · 휠로 확대</div><div id="error" role="alert" hidden></div></section>
+<aside><h2>지구 관찰</h2><p class="intro">빛의 방향을 바꾸고, 산맥의 높이를 비교해 보세요.</p><fieldset id="controls" disabled>
+<label>지형 강조 <output id="heightValue">35배</output><input id="height" type="range" min="0" max="80" step="1" value="35"></label><p class="note">1배는 실제 비율입니다. 고도 배율은 지형 관찰을 위한 시각적 과장입니다.</p>
+<label>표면 색상<select id="palette"><option value="terrain">지형 색상</option><option value="height">고도 분포</option><option value="plain">단색 · 음영 관찰</option></select></label>
+<div class="separator"></div><label class="toggle"><input id="spin" type="checkbox" checked> 지구 자동 자전</label><label>자전 속도 <output id="speedValue">8°/s</output><input id="speed" type="range" min="0" max="30" step="1" value="8"></label>
+<div class="separator"></div><label class="toggle"><input id="lightMove" type="checkbox"> 광원 자동 이동</label><label>광원 방향 <output id="sunValue">35°</output><input id="sun" type="range" min="-180" max="180" value="35"></label><label>광원 세기 <output id="powerValue">1.0</output><input id="power" type="range" min="0" max="2" step="0.1" value="1"></label><button id="reset">초기 상태로</button></fieldset>
+<div class="legend"><span>해수면</span><span>저지대</span><span>고산</span></div><div class="gradient"></div><p class="note">바다는 해수면으로 표시합니다. 표면 색은 고도로 계산한 시각화이며 위성 사진이 아닙니다.</p><p id="stats"></p></aside></main>
+<footer>위·경도 격자 → 고도에 따른 정점 변위 → 법선 계산 → 단편 조명</footer>
+<script id="vertex-shader" type="x-shader/x-vertex">
+attribute vec3 vPosition; attribute vec3 vNormal; attribute float vHeight;
+uniform mat4 modelMatrix, viewMatrix, projectionMatrix;
+varying vec3 fNormal, fPosition; varying float fHeight;
+void main(){vec4 p=modelMatrix*vec4(vPosition,1.0); fPosition=p.xyz; fNormal=mat3(modelMatrix)*vNormal; fHeight=vHeight; gl_Position=projectionMatrix*viewMatrix*p;}
+</script>
+<script id="fragment-shader" type="x-shader/x-fragment">
+precision mediump float;
+varying vec3 fNormal,fPosition; varying float fHeight;
+uniform vec3 lightDirection, eye; uniform float lightPower; uniform int palette;
+vec3 terrain(float h){if(h<=0.0)return vec3(.025,.20,.34); if(h<700.0)return mix(vec3(.12,.37,.24),vec3(.36,.48,.26),h/700.0); if(h<2500.0)return mix(vec3(.36,.48,.26),vec3(.55,.39,.25),(h-700.0)/1800.0); return mix(vec3(.55,.39,.25),vec3(.94,.96,.94),clamp((h-2500.0)/3500.0,0.0,1.0));}
+void main(){vec3 N=normalize(fNormal),L=normalize(lightDirection),V=normalize(eye-fPosition);float diffuse=max(dot(N,L),0.0);vec3 H=normalize(L+V);float spec=diffuse>0.0?pow(max(dot(N,H),0.0),40.0):0.0;vec3 base=terrain(fHeight);if(palette==1)base=mix(vec3(.06,.18,.42),vec3(1.0,.75,.20),clamp(max(fHeight,0.0)/6500.0,0.0,1.0));if(palette==2)base=vec3(.62,.70,.72);vec3 color=base*(.12+lightPower*.88*diffuse)+vec3(spec*lightPower*(fHeight<=0.0?.38:.06));gl_FragColor=vec4(color,1.0);}
+</script>
+<script src="Common/webgl-utils.js"></script><script src="Common/initShaders.js"></script><script src="Common/MV.js"></script><script src="data/elevation.js"></script><script src="earth.js"></script></body></html>
